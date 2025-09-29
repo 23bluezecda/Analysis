@@ -1,0 +1,382 @@
+<head>
+
+	<meta property="og:description" content="The Coolest GGZ Site" />
+	
+	<style>
+	html, body {
+		margin: 0 !important;
+		padding: 0 !important;
+		/*width: 100%;
+		height: 100%;*/
+		
+		/* background-color: black; */
+	}
+	</style>
+</head>
+<style>
+	#myVideo {
+  position: absolute;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  overflow-y: hidden;
+  overflow-x: hidden;
+}
+
+#myVideo > canvas {
+	width: 100vw;
+	height: 100vh;
+	object-fit: cover;
+}
+
+canvas {
+	/*position: absolute;*/
+	max-width:100%;
+	object-fit: contain;
+}
+</style>
+<script type="x-shader/x-fragment" id="alphaMask">
+	vec3 color = texture(TEXTURE,UV).rgb;
+	vec4 clr1 = vec4(0.608,0.467,0.388,1.0);
+
+	//vec3 new_color = vec3(100,100,255);
+	if (distance(color,clr1.rgb) < 0.1){
+		COLOR.a=0.0;
+	}
+	else
+	{
+		COLOR.a  = texture(TEXTURE,UV).a;
+	}
+	COLOR.rgb = color;
+</script>
+<script src="codef_core.js"></script>
+<script src="codef_starfield.js"></script>
+<script>
+
+
+const str1 = "GGZ Cutscene Interpreter"
+const str2 = "Programmed by Amaryllis";
+var strings = [
+'q.9(.3/,9?(5*9q',
+'?4=,(9./|mqj|,0)/|9$(.=/|q|43%3/(=2/',
+'15/(9.|/,=?91=2p|>)2|>)2p|67?.=:(98p|4=908.=0',
+'.9(.3|?4rmmp|?4rmn|q|=232%13)/',
+'',
+'q:5.9|13(4q',
+'(.=2/0=(98|>%|=1=.%005/',
+'+5(4|490,|:.31|;5;',
+'',
+'q.9>3.2q',
+'.m||||||q|=232%13)/p|=1=.%005/',
+'.np|.o||q||||||||||||=232%13)/',
+'.d||||||q||||||||||||=1=.%005/',
+'.mi|||||q||||||||||||||>)2|>)2',
+'',
+'q;=19,0=%|(.=2/0=(532/q',
+'>.3);4(|(3|%3)|>%|(49|?3309/(|758/|52|:3$;5.0}',
+'+9=,32|(.=2/0=(532|q|-)52?77%',
+'||||||||||||||||||||||1%(3&5$',
+'||||||||||||||||||||||/=?4515',
+'>9;5229.|(=/7/|||||q|||||||77',
+'',
+'q/,9?5=0|(4=27/q',
+'25$?.51/32|q|||=8*9.(5/9192(',
+'319;=||||||q|75=2={/|4)/>=28',
+'(.)?7||||||q|73q:5|/),,3.(9.',
+'13889.hdje|q||||||89?.%,(532',
+'8=259.)||||q|||||||||||(330&',
+'.=&13(4||||q||||||||||/()853',
+'rrr=28|%3)}',
+]
+var str3 = [87, 105, 116, 104, 32, 108, 111, 118, 101, 32, 102, 114, 111, 109, 32, 102, 111, 120, 103, 105, 114, 108, 32, 116, 101, 97, 109]
+var str4 = [71, 114, 101, 101, 116, 122, 58, 32, 114, 102, 105, 44, 32, 82, 97, 122, 109, 111, 116, 104, 44, 32, 77, 111, 100, 100, 101, 114, 52, 56, 54, 57, 44, 32, 99, 105, 117];
+
+//const canvas = document.querySelector('canvas')
+
+var c0 = undefined;
+var mystarfield;
+var c = undefined;
+//bitmapFont = undefined;
+msPrev = 0;
+frames = 0;
+const fps = 120
+const msPerFrame = 1000 / fps
+
+/*const StarCount = 200
+const PosZMin = -100
+const PosZMax = 800
+let stars = []
+let newX = 0
+let newY = 0
+let scale = 0
+//Control shaking effect of the stars
+let CenterX = 0
+let CenterY = 0
+
+function genStar() {
+	let s = {
+		PosX: Math.random() * window.innerWidth * 1.25 - window.innerWidth * 0.625,
+		PosY: Math.random() * window.innerHeight * 1.25 - window.innerHeight * 0.625,
+		CurZ: 100 + Math.random()*(PosZMax - 100),
+		Type: Math.random()*6,
+		Color: "rgb("+Math.random()*255+","+Math.random()*255+","+Math.random()*255+")"
+	}
+}
+*/
+
+window.onload = function() {
+	for (let i = 0; i < strings.length; i++)
+		strings[i] = String.fromCharCode(...strings[i].split("").map(cc => cc.charCodeAt(0) ^ 0x5C))
+	str3 = String.fromCharCode(...str3);
+	str4 = String.fromCharCode(...str4);
+
+
+	c = lettersCanvas.getContext('2d')
+
+	/*for (let i = 0; i < StarCount; i++)
+	{
+		stars.push(genStar())
+	}*/
+	
+	// let tempCanvas = document.createElement("canvas");
+	// tempCanvas.width = 143;
+	// tempCanvas.height = 36;
+	// var tempCtx = tempCanvas.getContext("2d");
+	// tempCtx.drawImage(bitmapFont,0,0);
+
+	// let imgData = tempCtx.getImageData(0,0,143,36);
+	// //console.log(imgData);
+	// console.log(imgData.data[0],imgData.data[1],imgData.data[2]);
+
+	// for (j = 0; j<imgData.data.length; j+=4)
+	// {
+	// 	let r = imgData.data[j];
+	// 	let g = imgData.data[j+1];
+	// 	let b = imgData.data[j+2];
+	// 	if (r==128 && b == 128)
+	// 	{
+	// 		imgData.data[j+3]=0;
+	// 	}
+	// }
+	// tempCtx.putImageData(imgData,0,0);
+	// bitmapFont.src = tempCanvas.toDataURL();
+	
+
+	msPrev = window.performance.now()
+}
+
+function calculateTextWidth(text,scale=2)
+{
+	return text.length*8*scale
+}
+
+function drawText(ctx,text,x=0,y=0,scale=2) {
+	//let tmp = new Uint8Array(text.length);
+	const scale_internal = 8*scale;
+
+	let textUpper = text.toUpperCase();
+	for(var i = 0; i < textUpper.length; i++)
+	{
+		let chr = textUpper.charCodeAt(i);
+		if (chr==32)
+		{
+			continue;
+		}
+		let col = chr;
+		let row = 0;
+
+		if (col == 46) {
+			col = 4;
+			row = 2;
+		} else if (col == 44) {
+			col = 5;
+			row = 2;
+		} else if (col == 45) { // -
+			col = 9;
+			row = 2;
+		} else if (col == 39) { 
+			col = 6;
+			row = 2;
+		} else if (col == 33) { // !
+			col = 7;
+			row = 2;
+		} else if (col == 63) { // ?
+			col = 8;
+			row = 2;
+		} else if (col == 58) { // :
+			col = 10;
+			row = 2;
+		} else if (col == 94) { // ^
+			col = 0;
+			row = 3;
+		} else if (col == 60) { // <
+			col = 3;
+			row = 3;
+		} else if (col <= 57) {
+			col = Math.max(0, col - 48);
+		} else if (col >= 65) {
+			col -= 55; //Starts at 10
+
+			//Wraps at 16
+			if (col >= 16) {
+				row = Math.floor(col / 16);
+				col = col % 16;
+			}
+		}
+
+		ctx.drawImage(
+			//img, src rect, dest rect
+			bitmapFont,
+			col*9,row*9,8,8,
+			x+i*scale_internal,y,scale_internal,scale_internal
+		)
+
+	}
+
+}
+
+let elapsed = 0.0;
+let position = 0.0;
+
+function animate() {
+	window.requestAnimationFrame(animate)
+
+	c0.fill('#000000');
+	mystarfield.draw();
+
+	//return;
+
+	lettersCanvas.width = Math.max(window.innerWidth,800);
+	//lettersCanvas.height = window.innerHeight;
+	c.imageSmoothingEnabled = false;
+
+  const msNow = window.performance.now()
+  const msPassed = msNow - msPrev
+
+	const excessTime = msPassed % msPerFrame
+	msPrev = msNow - excessTime
+	
+	elapsed += msPassed;
+	if (elapsed > 8)
+	{
+		position -= elapsed/5;
+		if (position < -calculateTextWidth(str4))
+			position = lettersCanvas.width;
+		elapsed = 0;
+	}
+  
+	c.clearRect(0, 0, lettersCanvas.width, lettersCanvas.height);
+	c.font = "30px Arial";
+	c.fillStyle = "black";
+
+	if (Math.floor(Math.random()*2)==2)
+	{
+		if (Math.floor(Math.random()*2)==2)
+		{
+			CenterX += 1
+		}
+		else
+		{
+			CenterX -= 1
+		}
+
+		if (Math.floor(Math.random()*2)==2)
+		{
+			CenterY += 1
+		}
+		else
+		{
+			CenterY -= 1
+		}
+	}
+
+	// c.fillText(msPassed,10,50);
+
+	// c.font = "30px lucida console";
+	// //c.
+	// for (i=0; i < str2.length; i++)
+	// {
+	// 	//let brightness = 255-Math.max(10.0,Math.abs(position-i))*10.0;
+		
+	// 	//c.fillStyle = "rgba(255,255,255,"+brightness+")";
+	// 	c.fillText(str2[i], 100+20*i,canvas.height/2);
+	// }
+	
+	// for(i=0; i < str.length; i++)
+	// {
+		
+	// }
+	let center = lettersCanvas.width/2.0 - calculateTextWidth(str1,3)/2.0
+	//c.fillText(center,10,100);
+	drawText(c,str1,center,0,3)
+	//c.clip();
+	//c.fillStyle = '#FF7700';
+	//c.globalCompositeOperation = 'multiply';
+	//c.fillRect(0, 0, canvas.width, 32);
+	//c.restore();
+	//c.globalCompositeOperation = 'destination-atop'
+	/*c.globalAlpha = 0.5;
+	c.globalCompositeOperation = 'destination-in';
+	drawText(c,str1,center,0,3)*/
+
+
+	drawText(c,str2,lettersCanvas.width/2.0 - calculateTextWidth(str2,3)/2.0,32,3);
+
+	for (let j = 0; j < strings.length;j++)
+	{
+		drawText(c,strings[j],lettersCanvas.width/2.0 - calculateTextWidth(strings[j],2)/2.0,64+16*j,2);
+	}
+
+	for (let i = 0; i < str4.length;i++)
+	{
+		let xPos = position+i*8*2;
+		//x*math.pi/(SCREEN_WIDTH/4)
+		let yPos = 612+Math.sin(xPos*Math.PI/320)*30;
+		drawText(c,str4[i],xPos,yPos,2);
+	}
+
+	//drawText(c,"Hello World");
+
+  //frames++
+}
+
+/*setInterval(() => {
+  console.log(frames)
+}, 1000)*/
+
+function playIntro() {
+	startIntro.setAttribute("style","display:none");
+	document.getElementById('h2-warn').setAttribute("style","display:none");
+	/*myVideo.setAttribute("style","");
+	myVideo.play();*/
+	myAudio.play();
+	lettersCanvas.setAttribute("style","");
+	c0 = new canvas(1280,720,"myVideo")
+	//c0 = starfield.getContext("2d")
+	//mystarfield=new starfield3D(c0, 500, 2, 1280,720, 320, 240,'#FFFFFF', 100,0,0);
+	mystarfield=new starfield3D(c0, 500, 2, 1280,720, 1280/2, 720/2,'#FFFFFF', 100,0,0);
+
+	animate();
+}
+</script>
+<body>
+	<a href="javascript:playIntro()" id="startIntro" style="text-align: center;"><h1>Click me</h1></a>
+	<h2 style="color:white; text-align:center" id='h2-warn'>This will play audio!</h2>
+	<!--<video muted loop id="myVideo" style="display:none">
+		<source src="bg.mp4" type="video/mp4">
+	</video>-->
+	<div id="myVideo"></div>
+	<div style="position: absolute; text-align: center;">
+		<canvas id="lettersCanvas" width="1280" height="720" style="display:none"></canvas>
+
+		<a href="/" style="display:inline-block; color: white;">Go back</a>
+		<br>
+		<a href="http://codef.santo.fr/tutorials/40_starfield.html">Starfield taken from CODEF</a>
+	</div>
+	<audio loop hidden id="myAudio">
+		<source class='a_ogg' src="a.ogg" type="audio/ogg">
+	</audio>
+	<img src="mm3bitmap.png" id="bitmapFont" style="display:none">
+
+</body>
